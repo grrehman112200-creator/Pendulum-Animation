@@ -1,0 +1,271 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pendulum Hero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<style>
+  /* Layout concept: one full-screen hero made of two stacked layers.
+     A swinging rope is the dividing line; each layer is clipped to one side of it,
+     so the rope "wipes" the old headline and colours into the next ones. */
+  :root {
+    --page: #111010;
+    --pill: rgba(20, 15, 12, .9);
+    --pill-ink: #f6efe6;
+    --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    color-scheme: dark;
+  }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--page); font-family: var(--font); }
+
+  .hero { position: relative; height: 100%; min-height: 560px; overflow: hidden; background: var(--page); }
+
+  /* ---- the two layers (left of rope / right of rope) ---- */
+  .layer { position: absolute; inset: 0; background: var(--bg); color: var(--ink); }
+  .bar {
+    position: absolute; top: 16px; left: 0; right: 0; height: 36px;
+    padding: 0 clamp(16px, 3vw, 40px);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; letter-spacing: -.01em; }
+  .mark { width: 12px; height: 12px; border: 2.5px solid currentColor; border-radius: 3px; }
+  .cta {
+    font-size: 12px; font-weight: 700; padding: 10px 16px; border-radius: 999px;
+    background: var(--ink); color: var(--bg); text-decoration: none; white-space: nowrap;
+  }
+  .stage { position: absolute; inset: 0; display: grid; place-items: center; padding: 70px clamp(16px, 4vw, 48px) 80px; }
+  .stage h2 {
+    margin: 0; text-align: center; text-transform: uppercase;
+    font-weight: 900; font-stretch: 112%; line-height: .9; letter-spacing: -.035em;
+    font-size: clamp(2.6rem, min(8.6vw, 15svh), 9rem);
+    max-width: 7.2em; text-wrap: balance;
+  }
+  .foot {
+    position: absolute; left: 0; right: 0; bottom: 22px; text-align: center;
+    padding: 0 16px; font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; opacity: .8;
+  }
+  .foot span { display: block; margin-top: 6px; opacity: .6; letter-spacing: .1em; text-transform: none; }
+
+  /* ---- the pendulum: pivot sits above the screen, rope hangs down ---- */
+  .pendulum { position: absolute; width: 0; height: 0; z-index: 3; pointer-events: none; transform-origin: 0 0; --bs: clamp(48px, 5vw, 68px); }
+  .rope { position: absolute; left: -1px; top: 0; width: 2px; background: var(--bob); }
+  .bobwrap { position: absolute; left: 0; width: 0; height: 0; }
+  .bob {
+    position: absolute; left: calc(var(--bs) / -2); top: -5px; width: var(--bs); height: var(--bs);
+    transform-origin: 50% 0; display: grid; place-items: center;
+    border-radius: 26%; background: var(--bob); color: var(--glyph);
+    font-weight: 900; font-size: calc(var(--bs) * .42);
+    box-shadow: 0 22px 30px -10px rgba(0, 0, 0, .4), inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 2px 0 rgba(255, 255, 255, .2);
+  }
+  .bob svg { width: 46%; height: 46%; }
+
+  /* ---- simple nav: dark pill, centred at the top ---- */
+  .nav {
+    position: absolute; z-index: 4; top: 14px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 2px; padding: 5px; max-width: calc(100% - 24px);
+    background: var(--pill); color: var(--pill-ink); border-radius: 999px; backdrop-filter: blur(10px);
+  }
+  .nav a { color: inherit; text-decoration: none; font: 600 12px/1 var(--font); padding: 9px 14px; border-radius: 999px; white-space: nowrap; transition: background .25s; }
+  .nav a:hover { background: rgba(255, 255, 255, .12); }
+  .nav a:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 720px) {
+    .bar { top: 14px; }
+    .nav { top: 60px; }
+    .stage { padding-top: 120px; }
+  }
+</style>
+
+<section class="hero" id="hero" aria-label="Pendulum hero">
+  <h1 class="sr" id="srHead" aria-live="polite"></h1>
+
+  <div class="layer" id="layerL" aria-hidden="true"></div>
+  <div class="layer" id="layerR" aria-hidden="true"></div>
+
+  <div class="pendulum" id="pend" aria-hidden="true">
+    <div class="rope" id="rope"></div>
+    <div class="bobwrap" id="bobwrap"><div class="bob" id="bob"></div></div>
+  </div>
+
+  <nav class="nav" aria-label="Main">
+    <a href="#">Home</a><a href="#">Services</a><a href="#">Work</a><a href="#">About</a><a href="#">Contact</a>
+  </nav>
+</section>
+
+<script>
+(function () {
+  /* 1. CONTENT ------------------------------------------------------------
+     Each theme has two states: a question, then the answer.
+     Edit this list to change the copy and colours. */
+  var EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>';
+  var THEMES = [
+    { label: 'Agency', dot: '#ff6a2b', brand: 'orbit studio', cta: "Let's talk", foot: 'Design · Development · Growth', url: 'orbitstudio.co',
+      states: [
+        { bg: '#f26b2d', ink: '#2b0e07', head: 'Need a website?', bob: '#2b0e07', glyph: '#ffffff' },
+        { bg: '#f26b2d', ink: '#ffffff', head: 'We got you.',     bob: '#2b0e07', glyph: '#ffffff' } ] },
+    { label: 'Coffee', dot: '#c98a54', brand: 'ember roasters', cta: 'Shop coffee', foot: 'Roasted on Monday · At your door by Friday', url: 'emberroasters.co',
+      states: [
+        { bg: '#efe4d3', ink: '#a8703f', head: 'Need a softer morning?', bob: '#2a1a11', glyph: '#efe4d3' },
+        { bg: '#2a1a11', ink: '#f1e1c8', head: 'Roasted on Monday.',     bob: '#f1e1c8', glyph: '#2a1a11' } ] },
+    { label: 'Fashion', dot: '#e8e2d6', brand: 'maison lune', cta: 'Shop now', foot: 'New in every Thursday · Free returns', url: 'maisonlune.com',
+      states: [
+        { bg: '#f1eee8', ink: '#121212', head: 'Need a new look?',  bob: '#121212', glyph: '#f1eee8' },
+        { bg: '#141414', ink: '#f4f1ea', head: 'We got you.',       bob: '#f4f1ea', glyph: '#141414' } ] },
+    { label: 'Gifts', dot: '#ff3d9a', brand: 'little joy', cta: 'Send a gift', foot: 'Gift-ready · Handwritten notes · Same day', url: 'littlejoy.gift',
+      states: [
+        { bg: '#ff3d9a', ink: '#3a0420', head: 'Need a gift?', bob: '#3a0420', glyph: '#ff9dc9' },
+        { bg: '#ff3d9a', ink: '#ffffff', head: 'Done.',        bob: '#3a0420', glyph: '#ff9dc9' } ] },
+    { label: 'Fitness', dot: '#b6f032', brand: 'pulse gym', cta: 'Join today', foot: 'Coaching · Classes · Open 5am to midnight', url: 'pulsegym.fit',
+      states: [
+        { bg: '#b6f032', ink: '#0e1608', head: 'Need a plan?', bob: '#0e1608', glyph: '#b6f032' },
+        { bg: '#0e1608', ink: '#b6f032', head: "Let's go.",    bob: '#b6f032', glyph: '#0e1608' } ] },
+    { label: 'Bakery', dot: '#f0a35e', brand: 'crumb', cta: 'Order now', foot: 'Baked at 6am · Collect or delivered', url: 'crumb.bakery',
+      states: [
+        { bg: '#f8d3a4', ink: '#8a3a10', head: 'Need a birthday cake?', bob: '#4a2210', glyph: '#f8d3a4' },
+        { bg: '#8a3a10', ink: '#fde5c4', head: 'Baked at 6am.',         bob: '#fde5c4', glyph: '#8a3a10' } ] },
+    { label: 'Software', dot: '#4f74ff', brand: 'stackly', cta: 'Start free', foot: 'The workspace for small teams · Free for 14 days', url: 'stackly.app',
+      states: [
+        { bg: '#2347e6', ink: '#ffffff', head: 'Try Stackly.',          bob: '#0c1a66', glyph: '#ffffff' },
+        { bg: '#f7c531', ink: '#1a35c8', head: 'Need fewer meetings?',  bob: '#0c1a66', glyph: '#ffffff' } ] }
+  ];
+
+  // Flatten to one list of states so we can step through them in order.
+  var STATES = [];
+  THEMES.forEach(function (t, ti) {
+    t.states.forEach(function (s, si) { STATES.push(Object.assign({ theme: t, ti: ti, si: si }, s)); });
+  });
+  var N = STATES.length;
+
+  /* 2. ELEMENTS --------------------------------------------------------- */
+  var hero = document.getElementById('hero');
+  var layers = { L: document.getElementById('layerL'), R: document.getElementById('layerR') };
+  var pend = document.getElementById('pend'), rope = document.getElementById('rope');
+  var bobwrap = document.getElementById('bobwrap'), bob = document.getElementById('bob');
+  var srHead = document.getElementById('srHead');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Build the markup inside each layer once; paint() only swaps text and colours.
+  ['L', 'R'].forEach(function (k) {
+    layers[k].innerHTML =
+      '<div class="bar"><div class="brand"><span class="mark"></span><span data-f="brand"></span></div>' +
+      '<a class="cta" href="#" tabindex="-1" data-f="cta"></a></div>' +
+      '<div class="stage"><h2 data-f="head"></h2></div>' +
+      '<div class="foot"><div data-f="foot"></div><span data-f="url"></span></div>';
+  });
+
+  function paint(side, st) {
+    var el = layers[side], t = st.theme;
+    el.style.setProperty('--bg', st.bg);
+    el.style.setProperty('--ink', st.ink);
+    el.querySelector('[data-f=brand]').textContent = t.brand;
+    el.querySelector('[data-f=cta]').textContent = t.cta;
+    el.querySelector('[data-f=head]').textContent = st.head;
+    el.querySelector('[data-f=foot]').textContent = t.foot;
+    el.querySelector('[data-f=url]').textContent = t.url;
+  }
+
+  function setBob(st) {
+    pend.style.setProperty('--bob', st.bob);
+    pend.style.setProperty('--glyph', st.glyph);
+    bob.innerHTML = EYE;   // the bob is always the eye icon
+  }
+
+  function setActive(st) {
+    srHead.textContent = st.head;   // screen readers get the current headline
+  }
+
+  /* 3. GEOMETRY ----------------------------------------------------------
+     The pivot sits above the screen (at y = -P). The rope has length L and
+     swings between -TH and +TH. The clip line passes through the pivot and the bob. */
+  var W, H, P, L, TH;
+  function measure() {
+    W = hero.clientWidth; H = hero.clientHeight;
+    P = 0.45 * W;
+    L = P + 0.8 * H;
+    TH = Math.min(24 * Math.PI / 180, Math.asin(Math.min(1, 0.36 * W / L)));
+    pend.style.left = (W / 2) + 'px';
+    pend.style.top = (-P) + 'px';
+    rope.style.height = L + 'px';
+    bobwrap.style.top = L + 'px';
+  }
+
+  function apply(th) {
+    var t = Math.tan(th), px = W / 2;
+    var x0 = px + P * t;            // where the rope line crosses the top edge
+    var xH = px + (H + P) * t;      // where it crosses the bottom edge
+    // Half a pixel of overlap so no hairline gap shows between the layers.
+    layers.L.style.clipPath = 'polygon(0 0,' + (x0 + .5) + 'px 0,' + (xH + .5) + 'px ' + H + 'px,0 ' + H + 'px)';
+    layers.R.style.clipPath = 'polygon(' + (x0 - .5) + 'px 0,' + W + 'px 0,' + W + 'px ' + H + 'px,' + (xH - .5) + 'px ' + H + 'px)';
+    pend.style.transform = 'rotate(' + (-th) + 'rad)';
+  }
+
+  /* 4. ANIMATION STATE ---------------------------------------------------
+     big  = index of the state that fills most of the screen
+     next = index of the state being swept in
+     dir  = +1 swinging left to right (left layer is incoming), -1 the reverse */
+  var SWING = 1.9;   // seconds per swing; it swings forever, no pause
+  var phase = 'hold', holdLen = 0, t0 = 0, last = 0;
+  var dir = 1, big = 0, next = 1, crossed = false;
+  var th = 0, rel = 0, relV = 0;
+
+  function incoming() { return dir > 0 ? 'L' : 'R'; }
+
+  function startSwing(ts) {
+    phase = 'swing'; t0 = ts; crossed = false;
+  }
+  function endSwing(ts) {
+    big = next;
+    dir = -dir;
+    next = (big + 1) % N;
+    paint(incoming(), STATES[next]);   // preview the next state as a small wedge
+    phase = 'hold'; holdLen = 0; t0 = ts;
+  }
+
+  function frame(ts) {
+    var dt = Math.min(0.05, (ts - (last || ts)) / 1000); last = ts;
+    var el = (ts - t0) / 1000, acc = 0;
+
+    if (phase === 'hold') {
+      th = -dir * TH;
+      if (el >= holdLen) startSwing(ts);
+    } else {
+      var u = Math.min(1, el / SWING);
+      th = -dir * TH + dir * 2 * TH * (1 - Math.cos(Math.PI * u)) / 2;     // cosine ease = pendulum motion
+      acc = dir * TH * Math.pow(Math.PI / SWING, 2) * Math.cos(Math.PI * u);
+      if (!crossed && u >= 0.5) { crossed = true; setBob(STATES[next]); setActive(STATES[next]); }
+      if (u >= 1) endSwing(ts);
+    }
+
+    // The bob trails the rope a little, like it is on a spring.
+    relV += (-acc * 6 - rel * 25 - relV * 3.2) * dt;
+    rel = Math.max(-0.6, Math.min(0.6, rel + relV * dt));
+    bob.style.transform = 'rotate(' + rel + 'rad)';
+
+    apply(th);
+    requestAnimationFrame(frame);
+  }
+
+  /* 5. START ------------------------------------------------------------- */
+  measure();
+  setBob(STATES[0]); setActive(STATES[0]);
+
+  if (reduce) {
+    // No motion: show one state at a time, switch with the buttons.
+    paint('R', STATES[0]);
+    layers.L.style.display = 'none';
+    layers.R.style.clipPath = 'none';
+    pend.style.display = 'none';
+  } else {
+    paint('R', STATES[0]);   // big state, right of the rope
+    paint('L', STATES[1]);   // next state, the small wedge on the left
+    th = -TH; apply(th);
+    t0 = performance.now();
+    requestAnimationFrame(frame);
+    if (window.ResizeObserver) new ResizeObserver(function () { measure(); apply(th); }).observe(hero);
+    else window.addEventListener('resize', function () { measure(); apply(th); });
+  }
+})();
+</script>
+
+</body></html>
