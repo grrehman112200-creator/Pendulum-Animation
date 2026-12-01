@@ -29,8 +29,11 @@
   .stage h2 {
     margin: 0; text-align: center; text-transform: uppercase;
     font-weight: 900; font-stretch: 112%; line-height: .9; letter-spacing: -.035em;
-    font-size: clamp(2rem, min(6.4vw, 13svh), 7rem);
-    width: 100%; text-wrap: balance; padding-right: .035em;  /* keeps the text optically centred */
+    /* big headline; the last value stops the longest word (about 9.4em wide) from overflowing on phones */
+    font-size: clamp(1.6rem, min(8.6vw, 15svh, calc((100vw - 32px) / 9.8)), 9rem);
+    /* wrap at 7.2em, but never narrower than the longest word, so every line stays centred */
+    width: fit-content; max-width: 7.2em; min-width: min-content;
+    text-wrap: balance; padding-right: .035em;
   }
 
   .foot {
