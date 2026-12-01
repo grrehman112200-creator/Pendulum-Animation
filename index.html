@@ -32,11 +32,12 @@
     font-size: clamp(2.6rem, min(8.6vw, 15svh), 9rem);
     max-width: 7.2em; text-wrap: balance;
   }
+
   .foot {
-    position: absolute; left: 0; right: 0; bottom: 22px; text-align: center;
-    padding: 0 16px; font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; opacity: .8;
+    position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; padding: 0 16px;
+    font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; opacity: .85;
   }
-  .foot span { display: block; margin-top: 6px; opacity: .6; letter-spacing: .1em; text-transform: none; }
+  .foot span { display: block; margin-top: 6px; opacity: .7; letter-spacing: .1em; text-transform: none; }
 
   /* ---- the pendulum: pivot sits above the screen, rope hangs down ---- */
   .pendulum { position: absolute; width: 0; height: 0; z-index: 3; pointer-events: none; transform-origin: 0 0; --bs: clamp(48px, 5vw, 68px); }
@@ -49,7 +50,7 @@
     font-weight: 900; font-size: calc(var(--bs) * .42);
     box-shadow: 0 22px 30px -10px rgba(0, 0, 0, .4), inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 2px 0 rgba(255, 255, 255, .2);
   }
-  .bob svg { width: 46%; height: 46%; }
+  .bob svg { width: 54%; height: 54%; }
 
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -74,36 +75,31 @@
   /* 1. CONTENT ------------------------------------------------------------
      Each theme has two states: a question, then the answer.
      Edit this list to change the copy and colours. */
-  var EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>';
+  var LOGO = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.07,10.12h-5.38l2.18,3.86-2.6,4.52c-.32.04-.65.07-.99.07-3.84,0-6.95-3.11-6.95-6.95,0-3.49,2.58-6.38,5.93-6.88L8.98.28C3.99,1.72.35,6.31.35,11.76c0,6.59,5.35,11.94,11.94,11.94l3.79.02.44-.8,7.14-12.8h-4.58,0Z"/></svg>';
+  // Text shown at the bottom of the screen in every state
+  var FOOT_1 = 'Design · Development · Growth', FOOT_2 = 'Growallmight.com';
   var THEMES = [
-    { foot: 'Design · Development · Growth', url: 'orbitstudio.co',
-      states: [
-        { bg: '#f26b2d', ink: '#2b0e07', head: 'Need a website?', bob: '#2b0e07', glyph: '#ffffff' },
-        { bg: '#f26b2d', ink: '#ffffff', head: 'We got you.',     bob: '#2b0e07', glyph: '#ffffff' } ] },
-    { foot: 'Roasted on Monday · At your door by Friday', url: 'emberroasters.co',
-      states: [
-        { bg: '#efe4d3', ink: '#a8703f', head: 'Need a softer morning?', bob: '#2a1a11', glyph: '#efe4d3' },
-        { bg: '#2a1a11', ink: '#f1e1c8', head: 'Roasted on Monday.',     bob: '#f1e1c8', glyph: '#2a1a11' } ] },
-    { foot: 'New in every Thursday · Free returns', url: 'maisonlune.com',
-      states: [
-        { bg: '#f1eee8', ink: '#121212', head: 'Need a new look?',  bob: '#121212', glyph: '#f1eee8' },
-        { bg: '#141414', ink: '#f4f1ea', head: 'We got you.',       bob: '#f4f1ea', glyph: '#141414' } ] },
-    { foot: 'Gift-ready · Handwritten notes · Same day', url: 'littlejoy.gift',
-      states: [
-        { bg: '#ff3d9a', ink: '#3a0420', head: 'Need a gift?', bob: '#3a0420', glyph: '#ff9dc9' },
-        { bg: '#ff3d9a', ink: '#ffffff', head: 'Done.',        bob: '#3a0420', glyph: '#ff9dc9' } ] },
-    { foot: 'Coaching · Classes · Open 5am to midnight', url: 'pulsegym.fit',
-      states: [
-        { bg: '#b6f032', ink: '#0e1608', head: 'Need a plan?', bob: '#0e1608', glyph: '#b6f032' },
-        { bg: '#0e1608', ink: '#b6f032', head: "Let's go.",    bob: '#b6f032', glyph: '#0e1608' } ] },
-    { foot: 'Baked at 6am · Collect or delivered', url: 'crumb.bakery',
-      states: [
-        { bg: '#f8d3a4', ink: '#8a3a10', head: 'Need a birthday cake?', bob: '#4a2210', glyph: '#f8d3a4' },
-        { bg: '#8a3a10', ink: '#fde5c4', head: 'Baked at 6am.',         bob: '#fde5c4', glyph: '#8a3a10' } ] },
-    { foot: 'The workspace for small teams · Free for 14 days', url: 'stackly.app',
-      states: [
-        { bg: '#2347e6', ink: '#ffffff', head: 'Try Stackly.',          bob: '#0c1a66', glyph: '#ffffff' },
-        { bg: '#f7c531', ink: '#1a35c8', head: 'Need fewer meetings?',  bob: '#0c1a66', glyph: '#ffffff' } ] }
+    { states: [
+        { bg: '#e7f0e4', ink: '#0f3d2e', head: 'Need a website?',          bob: '#0f3d2e', glyph: '#e7f0e4' },
+        { bg: '#0f3d2e', ink: '#e7f0e4', head: 'We got you.',              bob: '#e7f0e4', glyph: '#0f3d2e' } ] },
+    { states: [
+        { bg: '#f1eee8', ink: '#121212', head: 'AI Generated Content?',    bob: '#121212', glyph: '#f1eee8' },
+        { bg: '#141414', ink: '#e9d9b0', head: 'Human is the new Luxury.', bob: '#e9d9b0', glyph: '#141414' } ] },
+    { states: [
+        { bg: '#ff3d9a', ink: '#3a0420', head: 'Need a new look?',         bob: '#3a0420', glyph: '#ff9dc9' },
+        { bg: '#ff3d9a', ink: '#ffffff', head: 'We got you.',              bob: '#3a0420', glyph: '#ff9dc9' } ] },
+    { states: [
+        { bg: '#b6f032', ink: '#0e1608', head: 'Need speed optimization?', bob: '#0e1608', glyph: '#b6f032' },
+        { bg: '#0e1608', ink: '#b6f032', head: 'Done.',                    bob: '#b6f032', glyph: '#0e1608' } ] },
+    { states: [
+        { bg: '#2347e6', ink: '#ffffff', head: 'Need a plan?',             bob: '#0c1a66', glyph: '#ffffff' },
+        { bg: '#f7c531', ink: '#1a35c8', head: "Let's go.",                bob: '#0c1a66', glyph: '#ffffff' } ] },
+    { states: [
+        { bg: '#f26b2d', ink: '#2b0e07', head: 'Need to improve ranking?', bob: '#2b0e07', glyph: '#ffffff' },
+        { bg: '#f26b2d', ink: '#ffffff', head: 'We got you covered.',      bob: '#2b0e07', glyph: '#ffffff' } ] },
+    { states: [
+        { bg: '#efe4d3', ink: '#a8703f', head: 'Need performance marketing?',         bob: '#2a1a11', glyph: '#efe4d3' },
+        { bg: '#2a1a11', ink: '#f1e1c8', head: 'Targeted strategies that convert.',   bob: '#f1e1c8', glyph: '#2a1a11' } ] }
   ];
 
   // Flatten to one list of states so we can step through them in order.
@@ -125,22 +121,20 @@
   ['L', 'R'].forEach(function (k) {
     layers[k].innerHTML =
       '<div class="stage"><h2 data-f="head"></h2></div>' +
-      '<div class="foot"><div data-f="foot"></div><span data-f="url"></span></div>';
+      '<div class="foot">' + FOOT_1 + '<span>' + FOOT_2 + '</span></div>';
   });
 
   function paint(side, st) {
-    var el = layers[side], t = st.theme;
+    var el = layers[side];
     el.style.setProperty('--bg', st.bg);
     el.style.setProperty('--ink', st.ink);
     el.querySelector('[data-f=head]').textContent = st.head;
-    el.querySelector('[data-f=foot]').textContent = t.foot;
-    el.querySelector('[data-f=url]').textContent = t.url;
   }
 
   function setBob(st) {
     pend.style.setProperty('--bob', st.bob);
     pend.style.setProperty('--glyph', st.glyph);
-    bob.innerHTML = EYE;   // the bob is always the eye icon
+    bob.innerHTML = LOGO;   // the bob is always the Grow All Might logo
   }
 
   function setActive(st) {
@@ -155,7 +149,8 @@
     W = hero.clientWidth; H = hero.clientHeight;
     P = 0.45 * W;
     L = P + 0.8 * H;
-    TH = Math.min(24 * Math.PI / 180, Math.asin(Math.min(1, 0.36 * W / L)));
+    // Swing far enough that at each end the rope line is past the headline (0.42 of the width from centre)
+    TH = Math.min(32 * Math.PI / 180, Math.atan(0.42 * W / (0.5 * H + P)));
     pend.style.left = (W / 2) + 'px';
     pend.style.top = (-P) + 'px';
     rope.style.height = L + 'px';
